@@ -1,0 +1,14 @@
+data/raw/imdb/*.tsv.gz
+data/processed/imdb/*.tsv.gz
+data/processed/imdb/manifest.json
+data/processed/imdb/snapshot_date.txt
+
+__pycache__/
+*.py[cod]
+.venv/
+
+.env
+.metabase-admin
+*.log
+
+docs/results/*.csv

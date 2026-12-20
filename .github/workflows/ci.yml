@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Full pipeline on synthetic data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install chart dependency
+        run: pip install -r requirements-visuals.txt
+
+      - name: Generate synthetic IMDb fixture
+        run: python scripts/make_test_fixture.py
+
+      - name: Prepare, load, index, export, validate
+        run: make run
+
+      - name: Run every analysis query
+        run: make analysis
+
+      - name: Static and database validation
+        run: make validate
+
+      - name: Render charts from the exported CSVs
+        run: make charts
+
+      - name: Build the Metabase dashboard through its API
+        run: make dashboard
+
+      - name: Stop containers
+        if: always()
+        run: docker compose --profile dashboard down -v
